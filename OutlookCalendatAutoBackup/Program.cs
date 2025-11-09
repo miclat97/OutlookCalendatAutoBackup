@@ -16,10 +16,15 @@ namespace OutlookCalendatAutoBackup
             var outlookApp = new Outlook.Application();
             var ns = outlookApp.GetNamespace("MAPI");
             Outlook.MAPIFolder calendar = ns.GetDefaultFolder(Outlook.OlDefaultFolders.olFolderCalendar);
-
+            
+            DateTime start = DateTime.Now.AddYears(-5);
+            DateTime end = DateTime.Now.AddYears(5);
             Outlook.Items items = calendar.Items;
             items.IncludeRecurrences = true;
             items.Sort("[Start]");
+            string filter = $"[Start] >= '{start:g}' AND [End] <= '{end:g}'";
+            Outlook.Items restrictedItems = items.Restrict(filter);
+
 
             using (StreamWriter writer = new StreamWriter(exportPath, false))
             {
@@ -27,7 +32,7 @@ namespace OutlookCalendatAutoBackup
                 writer.WriteLine("VERSION:2.0");
                 writer.WriteLine("PRODID:-//Outlook Export//EN");
 
-                foreach (Outlook.AppointmentItem item in items)
+                foreach (Outlook.AppointmentItem item in restrictedItems)
                 {
                     writer.WriteLine("BEGIN:VEVENT");
                     writer.WriteLine("SUMMARY:" + item.Subject);
