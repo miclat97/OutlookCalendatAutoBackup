@@ -53,6 +53,8 @@ namespace OutlookCalendatAutoBackup
             }
 
             Console.WriteLine($"Kalendarz wyeksportowany do: {exportPath}");
+            Console.WriteLine("Naciśnij dowolny klawisz, aby zakończyć...");
+            Console.ReadKey();
         }
     }
 
